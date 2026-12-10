@@ -6,6 +6,7 @@ import '../ui/admin/admin_form_page.dart';
 import '../ui/admin/admin_page.dart';
 import '../ui/admin/location_picker_page.dart';
 import '../ui/auth/akun_page.dart';
+import '../ui/auth/tentang_page.dart';
 import '../ui/auth/auth_gate.dart';
 import '../ui/auth/auth_view_model.dart';
 import '../ui/auth/login_page.dart';
@@ -109,7 +110,8 @@ GoRouter createRouter(AuthViewModel auth) {
         path: '/beri-nilai/:id',
         builder: (c, s) => const PlaceholderPage('Beri Nilai'),
       ),
-            GoRoute(path: '/cari', builder: (c, s) => const SearchPage()),
+                        GoRoute(path: '/cari', builder: (c, s) => const SearchPage()),
+      GoRoute(path: '/tentang', builder: (c, s) => const TentangPage()),
       GoRoute(path: '/admin', builder: (c, s) => const AdminPage()),
       GoRoute(
         path: '/admin/form',

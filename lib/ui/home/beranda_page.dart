@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../data/models/item.dart';
 import '../../data/models/popular.dart';
 import '../../data/repositories/item_repository.dart';
+import '../../data/services/connectivity_service.dart';
 import '../../data/services/location_service.dart';
 import '../auth/auth_view_model.dart';
 import '../category/category_list_view_model.dart';
@@ -28,8 +29,74 @@ class BerandaPage extends StatelessWidget {
   }
 }
 
-class _BerandaView extends StatelessWidget {
+class _BerandaView extends StatefulWidget {
   const _BerandaView();
+
+  @override
+  State<_BerandaView> createState() => _BerandaViewState();
+}
+
+class _BerandaViewState extends State<_BerandaView> {
+  final _conn = ConnectivityService();
+  bool _sudahCekAwal = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_sudahCekAwal) return;
+    _sudahCekAwal = true;
+    _inisialisasiKoneksi();
+  }
+
+  Future<void> _inisialisasiKoneksi() async {
+    final offline = await _conn.check();
+    if (offline && mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _tampilkanOffline('Sedang offline. Data dari cache lokal.');
+      });
+    }
+    _conn.listen((offline) {
+      if (!mounted) return;
+      if (offline) {
+        _tampilkanOffline('Koneksi terputus. Data dari cache lokal.');
+      } else {
+        _tampilkanOnline();
+      }
+    });
+  }
+
+  void _tampilkanOffline(String pesan) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.wifi_off, color: Colors.white),
+            const SizedBox(width: 8),
+            Expanded(child: Text(pesan)),
+          ],
+        ),
+        backgroundColor: Colors.orange,
+        duration: const Duration(seconds: 4),
+      ),
+    );
+  }
+
+  void _tampilkanOnline() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Kembali online.'),
+        backgroundColor: Colors.green,
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _conn.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +204,7 @@ class _CategoryGrid extends StatelessWidget {
           if (i > 0) const SizedBox(width: 12),
           Expanded(
             child: AspectRatio(
-              aspectRatio: 1, // bujur sangkar, tidak melar di layar lebar
+              aspectRatio: 1,
               child: _CategoryTile(
                 icon: _items[i].$1,
                 label: _items[i].$2,

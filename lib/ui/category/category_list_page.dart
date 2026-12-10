@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import '../../data/services/connectivity_service.dart';
 import '../../data/services/location_service.dart';
 import '../../data/models/item.dart';
 import '../../data/repositories/item_repository.dart';
@@ -41,37 +42,105 @@ class CategoryListPage extends StatefulWidget {
 
 class _CategoryListPageState extends State<CategoryListPage> {
   final _search = TextEditingController();
+  final _conn = ConnectivityService();
 
   @override
   void dispose() {
     _search.dispose();
+    _conn.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleRefresh(CategoryListViewModel vm) async {
+    final offline = await _conn.check();
+    if (!mounted) return;
+
+    if (offline) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Row(
+            children: [
+              Icon(Icons.wifi_off, color: Colors.white),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text('Sedang offline. Periksa koneksi internet.'),
+              ),
+            ],
+          ),
+          backgroundColor: Colors.orange,
+          duration: Duration(seconds: 3),
+        ),
+      );
+      return;
+    }
+
+    // Online → reload data
+    vm.retry();
+    // Beri waktu supaya RefreshIndicator sempat berputar & stream emit
+    await Future.delayed(const Duration(milliseconds: 600));
   }
 
   @override
   Widget build(BuildContext context) {
     final kategori = widget.kategori;
     return ChangeNotifierProvider(
-            create: (c) => CategoryListViewModel(
+      create: (c) => CategoryListViewModel(
         c.read<ItemRepository>(),
         kategori,
         c.read<LocationService>(),
       ),
-      child: Scaffold(
-        appBar: AppBar(title: Text(judulKategori(kategori))),
-        body: Column(
-          children: [
-            _StickyFilter(kategori: kategori, search: _search),
-            const _OfflineBanner(),
-            Expanded(child: _Body(kategori: kategori, search: _search)),
-          ],
-        ),
+      child: _CategoryListScaffold(
+        kategori: kategori,
+        search: _search,
+        onRefresh: _handleRefresh,
       ),
     );
   }
 }
 
-/// Di luar daftar, jadi tetap terlihat saat daftar digeser.
+class _CategoryListScaffold extends StatelessWidget {
+  const _CategoryListScaffold({
+    required this.kategori,
+    required this.search,
+    required this.onRefresh,
+  });
+
+  final Kategori kategori;
+  final TextEditingController search;
+  final Future<void> Function(CategoryListViewModel vm) onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(judulKategori(kategori)),
+        actions: [
+          Consumer<CategoryListViewModel>(
+            builder: (_, vm, _) => IconButton(
+              icon: const Icon(Icons.refresh),
+              tooltip: 'Muat ulang',
+              onPressed: () => onRefresh(vm),
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          _StickyFilter(kategori: kategori, search: search),
+          const _OfflineBanner(),
+          Expanded(
+            child: _Body(
+              kategori: kategori,
+              search: search,
+              onRefresh: onRefresh,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _StickyFilter extends StatelessWidget {
   const _StickyFilter({required this.kategori, required this.search});
 
@@ -147,7 +216,7 @@ class _StickyFilter extends StatelessWidget {
                           selected: vm.harga != HargaFilter.semua,
                           onSelected: (_) => _pilihHarga(context, vm),
                         ),
-                                                const SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         ChoiceChip(
                           avatar: vm.lokasiLoading
                               ? const SizedBox(
@@ -198,7 +267,9 @@ class _StickyFilter extends StatelessWidget {
         ),
       ),
     );
-  }  Future<void> _terdekat(
+  }
+
+  Future<void> _terdekat(
     BuildContext context,
     CategoryListViewModel vm,
   ) async {
@@ -217,10 +288,15 @@ class _StickyFilter extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.kategori, required this.search});
+  const _Body({
+    required this.kategori,
+    required this.search,
+    required this.onRefresh,
+  });
 
   final Kategori kategori;
   final TextEditingController search;
+  final Future<void> Function(CategoryListViewModel vm) onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -234,16 +310,25 @@ class _Body extends StatelessWidget {
       LoadStatus.empty => EmptyView(
           message: 'Belum ada data ${judulKategori(kategori).toLowerCase()}.',
         ),
-      LoadStatus.ready => _Hasil(vm: vm, search: search),
+      LoadStatus.ready => _Hasil(
+          vm: vm,
+          search: search,
+          onRefresh: onRefresh,
+        ),
     };
   }
 }
 
 class _Hasil extends StatelessWidget {
-  const _Hasil({required this.vm, required this.search});
+  const _Hasil({
+    required this.vm,
+    required this.search,
+    required this.onRefresh,
+  });
 
   final CategoryListViewModel vm;
   final TextEditingController search;
+  final Future<void> Function(CategoryListViewModel vm) onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -261,20 +346,25 @@ class _Hasil extends StatelessWidget {
             : null,
       );
     }
-    return ListView.builder(
-      padding: const EdgeInsets.only(top: 8, bottom: 80),
-      itemCount: list.length,
-      itemBuilder: (context, i) {
-        final item = list[i];
-        return ItemCard(
-          item: item,
-          onTap: () => context.push('/item/${item.id}'),
-          jarak: vm.jarakLabel(item), 
-        );
-      },
+    return RefreshIndicator(
+      onRefresh: () => onRefresh(vm),
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 8, bottom: 80),
+        itemCount: list.length,
+        itemBuilder: (context, i) {
+          final item = list[i];
+          return ItemCard(
+            item: item,
+            onTap: () => context.push('/item/${item.id}'),
+            jarak: vm.jarakLabel(item),
+          );
+        },
+      ),
     );
   }
 }
+
 class _OfflineBanner extends StatelessWidget {
   const _OfflineBanner();
 
