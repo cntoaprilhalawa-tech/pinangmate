@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import '../ui/wishlist/wishlist_page.dart';
@@ -18,17 +18,8 @@ import '../ui/plan/plan_form_page.dart';
 import '../ui/plan/plan_result_page.dart';
 import '../ui/plan/saved_plans_page.dart';
 import '../ui/search/search_page.dart';
+import '../ui/auth/splash_page.dart';
 
-class PlaceholderPage extends StatelessWidget {
-  final String title;
-  const PlaceholderPage(this.title, {super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: Center(child: Text(title)),
-      );
-}
 
 GoRouter createRouter(AuthViewModel auth) {
   return GoRouter(
@@ -37,7 +28,7 @@ GoRouter createRouter(AuthViewModel auth) {
     redirect: (context, state) {
       final loc = state.matchedLocation;
       if (!auth.ready) return loc == '/splash' ? null : '/splash';
-      if (loc == '/splash') return '/';
+      if (loc == '/splash') return null;
       if (auth.loggedIn && loc == '/login') return '/';
       if (loc.startsWith('/admin') && !auth.isAdmin) return '/';
       return null;
@@ -45,9 +36,8 @@ GoRouter createRouter(AuthViewModel auth) {
     routes: [
       GoRoute(
         path: '/splash',
-        builder: (c, s) =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
-      ),
+        builder: (c, s) => const SplashPage(),
+),
       GoRoute(path: '/login', builder: (c, s) => const LoginPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -106,10 +96,7 @@ GoRouter createRouter(AuthViewModel auth) {
         path: '/item/:id',
         builder: (c, s) => ItemDetailPage(id: s.pathParameters['id']!),
       ),
-      GoRoute(
-        path: '/beri-nilai/:id',
-        builder: (c, s) => const PlaceholderPage('Beri Nilai'),
-      ),
+      
                         GoRoute(path: '/cari', builder: (c, s) => const SearchPage()),
       GoRoute(path: '/tentang', builder: (c, s) => const TentangPage()),
       GoRoute(path: '/admin', builder: (c, s) => const AdminPage()),

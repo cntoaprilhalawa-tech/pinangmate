@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/services/nominatim_service.dart';
+import '../heritage/core/theme.dart' as h;
+import '../heritage/shared/common.dart' as hc;
 import 'location_picker_view_model.dart';
 
 const _pusatTanjungpinang = LatLng(0.92, 104.45);
@@ -60,12 +62,23 @@ class _PickerBodyState extends State<_PickerBody> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<LocationPickerViewModel>();
-    final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     final pin = vm.pin;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pilih lokasi')),
+      backgroundColor: h.AppColors.warmIvory,
+      appBar: AppBar(
+        backgroundColor: h.AppColors.warmIvory,
+        foregroundColor: h.AppColors.darkGreen,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          'Pilih lokasi',
+          style: h.AppTheme.serif(
+            size: 20,
+            color: h.AppColors.darkGreen,
+          ),
+        ),
+      ),
       body: Stack(
         children: [
           FlutterMap(
@@ -78,7 +91,8 @@ class _PickerBodyState extends State<_PickerBody> {
             ),
             children: [
               TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                urlTemplate:
+                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.pinangmate.pinangmate',
               ),
               if (pin != null)
@@ -89,7 +103,11 @@ class _PickerBodyState extends State<_PickerBody> {
                       width: 48,
                       height: 48,
                       alignment: Alignment.topCenter,
-                      child: Icon(Icons.location_on, size: 48, color: cs.error),
+                      child: Icon(
+                        Icons.location_on,
+                        size: 48,
+                        color: h.AppColors.danger,
+                      ),
                     ),
                   ],
                 ),
@@ -114,56 +132,88 @@ class _PickerBodyState extends State<_PickerBody> {
                 Material(
                   elevation: 3,
                   borderRadius: BorderRadius.circular(28),
-                  color: cs.surface,
+                  color: h.AppColors.white,
                   child: TextField(
                     controller: _query,
                     textInputAction: TextInputAction.search,
                     onSubmitted: (_) => _cari(),
+                    style: h.AppTheme.sans(
+                      size: 13.5,
+                      color: h.AppColors.ink,
+                    ),
                     decoration: InputDecoration(
                       hintText: 'Cari tempat, lalu tekan cari',
-                      prefixIcon: const Icon(Icons.search),
+                      hintStyle: h.AppTheme.sans(
+                        size: 13,
+                        color: h.AppColors.muted,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: h.AppColors.emerald,
+                      ),
                       suffixIcon: IconButton(
                         tooltip: 'Cari',
-                        icon: const Icon(Icons.arrow_forward),
+                        icon: const Icon(
+                          Icons.arrow_forward_rounded,
+                          color: h.AppColors.emerald,
+                        ),
                         onPressed: _cari,
                       ),
                       border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
                 ),
                 if (vm.searching)
                   const Padding(
                     padding: EdgeInsets.only(top: 4),
-                    child: LinearProgressIndicator(),
+                    child: LinearProgressIndicator(
+                      color: h.AppColors.emerald,
+                      backgroundColor: h.AppColors.paleGold,
+                    ),
                   ),
                 if (vm.message != null)
-                  Card(
-                    margin: const EdgeInsets.only(top: 4),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(vm.message!),
+                  hc.HeritageCard(
+                    margin: const EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      vm.message!,
+                      style: h.AppTheme.sans(
+                        size: 12.5,
+                        color: h.AppColors.ink,
+                      ),
                     ),
                   ),
                 if (vm.results.isNotEmpty)
-                  Card(
-                    margin: const EdgeInsets.only(top: 4),
+                  hc.HeritageCard(
+                    margin: const EdgeInsets.only(top: 6),
+                    padding: EdgeInsets.zero,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxHeight: 240),
                       child: ListView.separated(
                         shrinkWrap: true,
                         padding: EdgeInsets.zero,
                         itemCount: vm.results.length,
-                        separatorBuilder: (context, i) =>
-                            const Divider(height: 1),
+                        separatorBuilder: (context, i) => const Divider(
+                          height: 1,
+                          color: h.AppColors.ivoryBorder,
+                        ),
                         itemBuilder: (context, i) {
                           final r = vm.results[i];
                           return ListTile(
                             dense: true,
-                            leading: const Icon(Icons.place_outlined),
+                            leading: const Icon(
+                              Icons.place_outlined,
+                              color: h.AppColors.emerald,
+                            ),
                             title: Text(
                               r.label,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
+                              style: h.AppTheme.sans(
+                                size: 12.5,
+                                color: h.AppColors.darkGreen,
+                              ),
                             ),
                             onTap: () => _pilih(r),
                           );
@@ -180,10 +230,11 @@ class _PickerBodyState extends State<_PickerBody> {
             bottom: 0,
             child: Material(
               elevation: 6,
-              color: cs.surface,
+              color: h.AppColors.white,
               child: SafeArea(
+                top: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,27 +243,33 @@ class _PickerBodyState extends State<_PickerBody> {
                         pin == null
                             ? 'Ketuk peta untuk menaruh pin'
                             : '${pin.latitude.toStringAsFixed(6)}, ${pin.longitude.toStringAsFixed(6)}',
-                        style: text.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: h.AppTheme.sans(
+                          size: 13.5,
+                          weight: FontWeight.w700,
+                          color: h.AppColors.darkGreen,
+                        ),
                       ),
                       if (vm.alamat != null) ...[
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 3),
                         Text(
                           vm.alamat!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: text.bodySmall
-                              ?.copyWith(color: cs.onSurfaceVariant),
+                          style: h.AppTheme.sans(
+                            size: 11.5,
+                            color: h.AppColors.muted,
+                          ),
                         ),
                       ],
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
-                        child: FilledButton(
+                        child: hc.GoldButton(
+                          label: 'Gunakan lokasi ini',
+                          icon: Icons.check_circle_outline_rounded,
                           onPressed: pin == null
                               ? null
                               : () => context.pop(vm.hasil()),
-                          child: const Text('Gunakan lokasi ini'),
                         ),
                       ),
                     ],

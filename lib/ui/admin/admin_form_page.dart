@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
-import 'package:latlong2/latlong.dart';
-import 'location_picker_view_model.dart' show PickedLocation;
 import 'package:image_picker/image_picker.dart';
-import '../../data/models/foto_codec.dart';
-import '../core/item_card.dart' show ItemPhoto;
+import 'package:latlong2/latlong.dart';
+import 'package:provider/provider.dart';
+
 import '../../data/models/form_parsers.dart';
+import '../../data/models/foto_codec.dart';
 import '../../data/models/item.dart';
 import '../../data/repositories/item_repository.dart';
 import '../category/category_list_page.dart' show judulKategori;
 import '../core/formatters.dart';
+import '../core/item_card.dart' show ItemPhoto;
 import '../core/load_status.dart';
 import '../core/state_views.dart';
+import '../heritage/core/theme.dart' as h;
+import '../heritage/shared/common.dart' as hc;
+import '../heritage/shared/motifs.dart' as hm;
 import 'admin_form_view_model.dart';
+import 'location_picker_view_model.dart' show PickedLocation;
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
@@ -24,13 +28,12 @@ TimeOfDay? _parseTime(String? s) {
   if (s == null) return null;
   final p = s.split(':');
   if (p.length != 2) return null;
-  final h = int.tryParse(p[0]);
-  final m = int.tryParse(p[1]);
-  if (h == null || m == null) return null;
-  return TimeOfDay(hour: h, minute: m);
+  final hh = int.tryParse(p[0]);
+  final mm = int.tryParse(p[1]);
+  if (hh == null || mm == null) return null;
+  return TimeOfDay(hour: hh, minute: mm);
 }
 
-/// Tanggal (tanpa jam) menurut WIB dari waktu tersimpan.
 DateTime _wibDate(DateTime d) {
   final w = d.toUtc().add(const Duration(hours: 7));
   return DateTime(w.year, w.month, w.day);
@@ -39,8 +42,9 @@ DateTime _wibDate(DateTime d) {
 DateTime _wibStart(DateTime d) =>
     DateTime.utc(d.year, d.month, d.day).subtract(const Duration(hours: 7));
 
-DateTime _wibEnd(DateTime d) => DateTime.utc(d.year, d.month, d.day, 23, 59)
-    .subtract(const Duration(hours: 7));
+DateTime _wibEnd(DateTime d) =>
+    DateTime.utc(d.year, d.month, d.day, 23, 59)
+        .subtract(const Duration(hours: 7));
 
 String _hargaLabel(Kategori k) {
   switch (k) {
@@ -58,10 +62,37 @@ String _hargaLabel(Kategori k) {
 InputDecoration _dec(String label, {String? helper, Widget? suffix}) {
   return InputDecoration(
     labelText: label,
+    labelStyle: h.AppTheme.sans(
+      size: 13,
+      color: h.AppColors.darkGreen,
+      weight: FontWeight.w500,
+    ),
     helperText: helper,
     helperMaxLines: 3,
+    helperStyle: h.AppTheme.sans(
+      size: 11.5,
+      color: h.AppColors.muted,
+    ),
     suffixIcon: suffix,
-    border: const OutlineInputBorder(),
+    filled: true,
+    fillColor: h.AppColors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: h.AppColors.ivoryBorder),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: h.AppColors.ivoryBorder),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: h.AppColors.emerald, width: 1.6),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: h.AppColors.danger),
+    ),
   );
 }
 
@@ -93,15 +124,44 @@ class _FormScaffold extends StatelessWidget {
     final judul =
         '${vm.isEdit ? 'Ubah' : 'Tambah'} ${judulKategori(vm.kategori)}';
     return Scaffold(
-      appBar: AppBar(title: Text(judul)),
-      body: switch (vm.status) {
-        LoadStatus.loading => const LoadingView(),
-        LoadStatus.error =>
-          ErrorView(message: 'Gagal memuat data.', onRetry: vm.load),
-        LoadStatus.empty => const EmptyView(message: 'Data tidak ditemukan.'),
-        LoadStatus.ready =>
-          _ItemForm(initial: vm.item, kategori: vm.kategori),
-      },
+      backgroundColor: h.AppColors.warmIvory,
+      appBar: AppBar(
+        backgroundColor: h.AppColors.warmIvory,
+        foregroundColor: h.AppColors.darkGreen,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          judul,
+          style: h.AppTheme.serif(
+            size: 20,
+            color: h.AppColors.darkGreen,
+          ),
+        ),
+      ),
+      body: Column(
+        children: [
+          const hm.PucukRebungBorder(
+            height: 5,
+            flip: true,
+            innerColor: h.AppColors.warmIvory,
+          ),
+          Expanded(
+            child: switch (vm.status) {
+              LoadStatus.loading => const LoadingView(),
+              LoadStatus.error =>
+                ErrorView(message: 'Gagal memuat data.', onRetry: vm.load),
+              LoadStatus.empty =>
+                const hc.EmptyStateView(
+                  icon: Icons.inbox_outlined,
+                  title: 'Data tidak ditemukan',
+                  subtitle: 'Data mungkin sudah dihapus.',
+                ),
+              LoadStatus.ready =>
+                _ItemForm(initial: vm.item, kategori: vm.kategori),
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -135,7 +195,7 @@ class _ItemFormState extends State<_ItemForm> {
   late bool _aktif;
   DateTime? _mulaiDate;
   DateTime? _selesaiDate;
-    String? _foto;
+  String? _foto;
   bool _memproses = false;
 
   bool get _isEvent => widget.kategori == Kategori.event;
@@ -169,14 +229,24 @@ class _ItemFormState extends State<_ItemForm> {
     _sumber = TextEditingController(text: i?.sumber ?? '');
     _tag = TextEditingController(text: i?.tag.join(', ') ?? '');
     _aktif = i?.aktif ?? true;
-        _foto = i?.foto;
+    _foto = i?.foto;
   }
 
   @override
   void dispose() {
     for (final c in [
-      _nama, _deskripsi, _harga, _jamBuka, _jamTutup, _mulai, _selesai,
-      _koordinat, _alamat, _kontak, _sumber, _tag,
+      _nama,
+      _deskripsi,
+      _harga,
+      _jamBuka,
+      _jamTutup,
+      _mulai,
+      _selesai,
+      _koordinat,
+      _alamat,
+      _kontak,
+      _sumber,
+      _tag,
     ]) {
       c.dispose();
     }
@@ -223,7 +293,8 @@ class _ItemFormState extends State<_ItemForm> {
     if (text == null || text.isEmpty || !mounted) return;
     setState(() => _koordinat.text = text);
   }
-    Future<void> _pilihDiPeta() async {
+
+  Future<void> _pilihDiPeta() async {
     final k = parseKoordinat(_koordinat.text);
     final hasil = await context.push<PickedLocation>(
       '/admin/lokasi',
@@ -237,7 +308,8 @@ class _ItemFormState extends State<_ItemForm> {
       }
     });
   }
-    Future<void> _pilihFoto() async {
+
+  Future<void> _pilihFoto() async {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _memproses = true);
     try {
@@ -315,8 +387,7 @@ class _ItemFormState extends State<_ItemForm> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AdminFormViewModel>();
-    final cs = Theme.of(context).colorScheme;
-    const gap = SizedBox(height: 16);
+    const gap = SizedBox(height: 14);
 
     return Column(
       children: [
@@ -324,23 +395,51 @@ class _ItemFormState extends State<_ItemForm> {
           child: Form(
             key: _key,
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
               children: [
-                                ItemPhoto(foto: _foto, width: double.infinity, height: 180),
-                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: ItemPhoto(
+                    foto: _foto,
+                    width: double.infinity,
+                    height: 180,
+                  ),
+                ),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: _memproses ? null : _pilihFoto,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: h.AppColors.emerald,
+                          side: const BorderSide(
+                            color: h.AppColors.antiqueGold,
+                            width: 1.4,
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
                         icon: const Icon(Icons.photo_library_outlined),
-                        label: Text(_foto == null ? 'Pilih foto' : 'Ganti foto'),
+                        label: Text(
+                          _foto == null ? 'Pilih foto' : 'Ganti foto',
+                        ),
                       ),
                     ),
                     if (_foto != null) ...[
                       const SizedBox(width: 8),
                       OutlinedButton.icon(
                         onPressed: _hapusFoto,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: h.AppColors.danger,
+                          side: const BorderSide(color: h.AppColors.danger),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
                         icon: const Icon(Icons.delete_outline),
                         label: const Text('Hapus'),
                       ),
@@ -348,28 +447,34 @@ class _ItemFormState extends State<_ItemForm> {
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 4, left: 4),
+                  padding: const EdgeInsets.only(top: 6, left: 4),
                   child: Text(
                     'Foto dikompres otomatis (maksimal sekitar 200 KB) dan disimpan di database.',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: cs.onSurfaceVariant),
+                    style: h.AppTheme.sans(
+                      size: 11.5,
+                      color: h.AppColors.muted,
+                      height: 1.4,
+                    ),
                   ),
                 ),
                 gap,
                 TextFormField(
                   controller: _nama,
                   textCapitalization: TextCapitalization.words,
+                  style: h.AppTheme.sans(size: 13.5, color: h.AppColors.ink),
                   decoration: _dec('Nama'),
                   validator: (v) => (v == null || v.trim().length < 3)
                       ? 'Nama minimal 3 huruf'
                       : null,
                 ),
-                                Align(
+                const SizedBox(height: 6),
+                Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
                     onPressed: _pilihDiPeta,
+                    style: TextButton.styleFrom(
+                      foregroundColor: h.AppColors.emerald,
+                    ),
                     icon: const Icon(Icons.map_outlined),
                     label: const Text('Pilih di peta / cari lokasi'),
                   ),
@@ -379,6 +484,7 @@ class _ItemFormState extends State<_ItemForm> {
                   controller: _deskripsi,
                   maxLines: 4,
                   textCapitalization: TextCapitalization.sentences,
+                  style: h.AppTheme.sans(size: 13.5, color: h.AppColors.ink),
                   decoration: _dec('Deskripsi'),
                 ),
                 gap,
@@ -386,6 +492,7 @@ class _ItemFormState extends State<_ItemForm> {
                   controller: _harga,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  style: h.AppTheme.sans(size: 13.5, color: h.AppColors.ink),
                   decoration: _dec(_hargaLabel(widget.kategori)),
                 ),
                 gap,
@@ -394,8 +501,17 @@ class _ItemFormState extends State<_ItemForm> {
                     controller: _mulai,
                     readOnly: true,
                     onTap: () => _pilihTanggal(awal: true),
-                    decoration:
-                        _dec('Tanggal mulai', suffix: const Icon(Icons.event)),
+                    style: h.AppTheme.sans(
+                      size: 13.5,
+                      color: h.AppColors.ink,
+                    ),
+                    decoration: _dec(
+                      'Tanggal mulai',
+                      suffix: const Icon(
+                        Icons.event,
+                        color: h.AppColors.emerald,
+                      ),
+                    ),
                     validator: (v) =>
                         (v == null || v.isEmpty) ? 'Wajib diisi' : null,
                   ),
@@ -404,8 +520,17 @@ class _ItemFormState extends State<_ItemForm> {
                     controller: _selesai,
                     readOnly: true,
                     onTap: () => _pilihTanggal(awal: false),
-                    decoration: _dec('Tanggal selesai',
-                        suffix: const Icon(Icons.event)),
+                    style: h.AppTheme.sans(
+                      size: 13.5,
+                      color: h.AppColors.ink,
+                    ),
+                    decoration: _dec(
+                      'Tanggal selesai',
+                      suffix: const Icon(
+                        Icons.event,
+                        color: h.AppColors.emerald,
+                      ),
+                    ),
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'Wajib diisi';
                       if (_mulaiDate != null &&
@@ -425,10 +550,20 @@ class _ItemFormState extends State<_ItemForm> {
                           controller: _jamBuka,
                           readOnly: true,
                           onTap: () => _pilihJam(_jamBuka),
-                          decoration: _dec('Jam buka',
-                              suffix: const Icon(Icons.schedule)),
-                          validator: (v) =>
-                              (v == null || v.isEmpty) ? 'Wajib diisi' : null,
+                          style: h.AppTheme.sans(
+                            size: 13.5,
+                            color: h.AppColors.ink,
+                          ),
+                          decoration: _dec(
+                            'Jam buka',
+                            suffix: const Icon(
+                              Icons.schedule,
+                              color: h.AppColors.emerald,
+                            ),
+                          ),
+                          validator: (v) => (v == null || v.isEmpty)
+                              ? 'Wajib diisi'
+                              : null,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -437,22 +572,32 @@ class _ItemFormState extends State<_ItemForm> {
                           controller: _jamTutup,
                           readOnly: true,
                           onTap: () => _pilihJam(_jamTutup),
-                          decoration: _dec('Jam tutup',
-                              suffix: const Icon(Icons.schedule)),
-                          validator: (v) =>
-                              (v == null || v.isEmpty) ? 'Wajib diisi' : null,
+                          style: h.AppTheme.sans(
+                            size: 13.5,
+                            color: h.AppColors.ink,
+                          ),
+                          decoration: _dec(
+                            'Jam tutup',
+                            suffix: const Icon(
+                              Icons.schedule,
+                              color: h.AppColors.emerald,
+                            ),
+                          ),
+                          validator: (v) => (v == null || v.isEmpty)
+                              ? 'Wajib diisi'
+                              : null,
                         ),
                       ),
                     ],
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(top: 4, left: 12),
+                    padding: const EdgeInsets.only(top: 4, left: 4),
                     child: Text(
                       'Buka 24 jam: isi 00:00 sampai 23:59',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: cs.onSurfaceVariant),
+                      style: h.AppTheme.sans(
+                        size: 11.5,
+                        color: h.AppColors.muted,
+                      ),
                     ),
                   ),
                 ],
@@ -460,13 +605,17 @@ class _ItemFormState extends State<_ItemForm> {
                 TextFormField(
                   controller: _koordinat,
                   keyboardType: TextInputType.text,
+                  style: h.AppTheme.sans(size: 13.5, color: h.AppColors.ink),
                   decoration: _dec(
                     'Koordinat (lat, lng)',
                     helper:
                         'Di Google Maps tekan lama titiknya, salin angka koordinat, lalu tempel. Contoh: 0.929444, 104.420389',
                     suffix: IconButton(
                       tooltip: 'Tempel dari clipboard',
-                      icon: const Icon(Icons.content_paste),
+                      icon: const Icon(
+                        Icons.content_paste,
+                        color: h.AppColors.emerald,
+                      ),
                       onPressed: _tempelKoordinat,
                     ),
                   ),
@@ -477,26 +626,31 @@ class _ItemFormState extends State<_ItemForm> {
                 gap,
                 TextFormField(
                   controller: _alamat,
+                  style: h.AppTheme.sans(size: 13.5, color: h.AppColors.ink),
                   decoration: _dec('Alamat'),
                 ),
                 gap,
                 TextFormField(
                   controller: _kontak,
                   keyboardType: TextInputType.phone,
+                  style: h.AppTheme.sans(size: 13.5, color: h.AppColors.ink),
                   decoration: _dec(
                     'Kontak (telepon / WhatsApp)',
-                    helper: 'Dipakai tombol Hubungi Penyedia. Boleh kosong.',
+                    helper:
+                        'Dipakai tombol Hubungi Penyedia. Boleh kosong.',
                   ),
                 ),
                 gap,
                 TextFormField(
                   controller: _sumber,
                   keyboardType: TextInputType.url,
+                  style: h.AppTheme.sans(size: 13.5, color: h.AppColors.ink),
                   decoration: _dec('Sumber informasi'),
                 ),
                 gap,
                 TextFormField(
                   controller: _tag,
+                  style: h.AppTheme.sans(size: 13.5, color: h.AppColors.ink),
                   decoration: _dec(
                     'Tag (pisahkan dengan koma)',
                     helper:
@@ -504,12 +658,34 @@ class _ItemFormState extends State<_ItemForm> {
                   ),
                 ),
                 gap,
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Aktif'),
-                  subtitle: const Text('Matikan untuk menyembunyikan dari pengunjung'),
-                  value: _aktif,
-                  onChanged: (v) => setState(() => _aktif = v),
+                Container(
+                  decoration: BoxDecoration(
+                    color: h.AppColors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: h.AppColors.ivoryBorder),
+                  ),
+                  child: SwitchListTile(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 14),
+                    title: Text(
+                      'Aktif',
+                      style: h.AppTheme.sans(
+                        size: 13.5,
+                        weight: FontWeight.w700,
+                        color: h.AppColors.darkGreen,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Matikan untuk menyembunyikan dari pengunjung',
+                      style: h.AppTheme.sans(
+                        size: 11.5,
+                        color: h.AppColors.muted,
+                      ),
+                    ),
+                    activeThumbColor: h.AppColors.emerald,
+                    value: _aktif,
+                    onChanged: (v) => setState(() => _aktif = v),
+                  ),
                 ),
               ],
             ),
@@ -517,10 +693,11 @@ class _ItemFormState extends State<_ItemForm> {
         ),
         Material(
           elevation: 3,
-          color: cs.surface,
+          color: h.AppColors.white,
           child: SafeArea(
+            top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -529,21 +706,18 @@ class _ItemFormState extends State<_ItemForm> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
                         vm.saveError!,
-                        style: TextStyle(color: cs.error),
+                        style: h.AppTheme.sans(
+                          size: 12,
+                          color: h.AppColors.danger,
+                        ),
                       ),
                     ),
                   SizedBox(
                     width: double.infinity,
-                    child: FilledButton(
+                    child: hc.GoldButton(
+                      label: vm.saving ? 'Menyimpan…' : 'Simpan',
+                      icon: Icons.save_outlined,
                       onPressed: vm.saving ? null : _simpan,
-                      child: vm.saving
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child:
-                                  CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Simpan'),
                     ),
                   ),
                 ],
