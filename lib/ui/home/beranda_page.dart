@@ -9,9 +9,27 @@ import '../../data/services/connectivity_service.dart';
 import '../../data/services/location_service.dart';
 import '../auth/auth_view_model.dart';
 import '../category/category_list_view_model.dart';
+import '../core/item_card.dart';
 import '../core/load_status.dart';
 import '../core/state_views.dart';
-import 'popular_card.dart';
+import '../heritage/core/theme.dart' as h;
+import '../heritage/shared/animations.dart' as ha;
+import '../heritage/shared/common.dart' as hc;
+import '../heritage/shared/motifs.dart' as hm;
+
+String _kategoriLabel(Kategori k) => switch (k) {
+      Kategori.wisata => 'Wisata',
+      Kategori.penginapan => 'Inap',
+      Kategori.kuliner => 'Kuliner',
+      Kategori.event => 'Event',
+    };
+
+IconData _kategoriIcon(Kategori k) => switch (k) {
+      Kategori.wisata => Icons.landscape_outlined,
+      Kategori.penginapan => Icons.hotel_outlined,
+      Kategori.kuliner => Icons.ramen_dining_outlined,
+      Kategori.event => Icons.celebration_outlined,
+    };
 
 class BerandaPage extends StatelessWidget {
   const BerandaPage({super.key});
@@ -100,202 +118,317 @@ class _BerandaViewState extends State<_BerandaView> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     final nama = context.watch<AuthViewModel>().user?.displayName?.trim();
     final depan = (nama == null || nama.isEmpty) ? null : nama.split(' ').first;
+    final sapaan = depan == null ? 'Halo' : 'Halo, $depan';
 
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 72,
-        centerTitle: false,
-        titleSpacing: 16,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              depan == null ? 'Halo 👋' : 'Halo, $depan 👋',
-              style: text.labelMedium?.copyWith(color: cs.onSurfaceVariant),
-            ),
-            Text(
-              'Mau jalan-jalan ke mana hari ini?',
-              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          const _SearchBar(),
-          const SizedBox(height: 16),
-          const _CategoryGrid(),
-          const SizedBox(height: 16),
-          const _PlanCard(),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Populer minggu ini',
-                  style:
-                      text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+      backgroundColor: h.AppColors.warmIvory,
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  height: 320,
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        h.AppColors.deepNight,
+                        h.AppColors.darkGreen,
+                        h.AppColors.emerald,
+                      ],
+                      stops: [0, 0.6, 1],
+                    ),
+                  ),
                 ),
-              ),
-              Text(
-                'Geser ›',
-                style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-              ),
-            ],
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: hm.SongketPatternPainter(
+                        color: h.alphaColor(h.AppColors.lightGold, 0.10),
+                        step: 44,
+                      ),
+                    ),
+                  ),
+                ),
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: hm.PucukRebungBorder(
+                    height: 10,
+                    innerColor: h.AppColors.warmIvory,
+                  ),
+                ),
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ha.FadeSlideIn(
+                          offset: const Offset(0, -14),
+                          child: Row(
+                            children: [
+                              const hm.PinangMateCrest(size: 36, animated: true),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '$sapaan 👋',
+                                      style: h.AppTheme.sans(
+                                        size: 12,
+                                        weight: FontWeight.w600,
+                                        color: h.AppColors.paleGold,
+                                      ),
+                                    ),
+                                    Text(
+                                      'PINANGMATE',
+                                      style: h.AppTheme.sans(
+                                        size: 15,
+                                        weight: FontWeight.w800,
+                                        color: h.AppColors.warmIvory,
+                                        letterSpacing: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        ha.FadeSlideIn(
+                          delay: const Duration(milliseconds: 150),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: h.alphaColor(h.AppColors.antiqueGold, 0.18),
+                              border: Border.all(
+                                color: h.alphaColor(h.AppColors.lightGold, 0.65),
+                              ),
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            child: Text(
+                              'JELAJAHI KEPULAUAN RIAU',
+                              style: h.AppTheme.sans(
+                                size: 9.5,
+                                weight: FontWeight.w800,
+                                color: h.AppColors.paleGold,
+                                letterSpacing: 1.25,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ha.FadeSlideIn(
+                          delay: const Duration(milliseconds: 260),
+                          child: Text(
+                            'Mau jalan-jalan\nke mana hari ini?',
+                            style: h.AppTheme.serif(
+                              size: 30,
+                              color: h.AppColors.warmIvory,
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ha.FadeSlideIn(
+                          delay: const Duration(milliseconds: 360),
+                          child: Text(
+                            'Temukan tempat, rasa, dan budaya khas Kepulauan Riau.',
+                            style: h.AppTheme.sans(
+                              size: 12,
+                              color: h.alphaColor(h.AppColors.warmIvory, 0.9),
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        ha.FadeSlideIn(
+                          delay: const Duration(milliseconds: 460),
+                          child: ha.PressScale(
+                            scale: 0.98,
+                            child: Material(
+                              color: h.AppColors.warmIvory,
+                              borderRadius: BorderRadius.circular(15),
+                              child: InkWell(
+                                onTap: () => context.push('/cari'),
+                                borderRadius: BorderRadius.circular(15),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 13),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.search_rounded,
+                                        color: h.AppColors.emerald,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          'Cari destinasi, kuliner, atau event',
+                                          style: h.AppTheme.sans(
+                                            size: 12.5,
+                                            color: h.AppColors.muted,
+                                          ),
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.arrow_forward_rounded,
+                                        color: h.AppColors.antiqueGold,
+                                        size: 18,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          const _PopularSection(),
-        ],
-      ),
-    );
-  }
-}
-
-class _SearchBar extends StatelessWidget {
-  const _SearchBar();
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Material(
-      color: cs.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(28),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push('/cari'),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              Icon(Icons.search, color: cs.onSurfaceVariant),
-              const SizedBox(width: 12),
-              Text(
-                'Temukan destinasi…',
-                style: TextStyle(color: cs.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CategoryGrid extends StatelessWidget {
-  const _CategoryGrid();
-
-  static const _items = [
-    (Icons.landscape_outlined, 'Wisata', 'wisata'),
-    (Icons.hotel_outlined, 'Inap', 'penginapan'),
-    (Icons.ramen_dining_outlined, 'Kuliner', 'kuliner'),
-    (Icons.celebration_outlined, 'Event', 'event'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var i = 0; i < _items.length; i++) ...[
-          if (i > 0) const SizedBox(width: 12),
-          Expanded(
-            child: AspectRatio(
-              aspectRatio: 1,
-              child: _CategoryTile(
-                icon: _items[i].$1,
-                label: _items[i].$2,
-                jenis: _items[i].$3,
-              ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                Row(
+                  children: [
+                    for (var i = 0; i < Kategori.values.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      Expanded(
+                        child: _CategoryTile(
+                          index: i,
+                          kategori: Kategori.values[i],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 18),
+                hc.HeritageCard(
+                  enterIndex: 4,
+                  color: h.AppColors.darkGreen,
+                  borderColor: h.AppColors.antiqueGold,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const ha.Pulse(
+                            maxScale: 1.2,
+                            child: Icon(
+                              Icons.auto_awesome_rounded,
+                              color: h.AppColors.lightGold,
+                              size: 22,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Susun Itinerary Otomatis',
+                              style: h.AppTheme.serif(
+                                size: 16,
+                                color: h.AppColors.warmIvory,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Liburan ke Tanjungpinang? Sesuaikan durasi, minat, dan anggaran Anda.',
+                        style: h.AppTheme.sans(
+                          size: 11.5,
+                          color: h.AppColors.paleGold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: hc.GoldButton(
+                          label: 'Susun Rencana',
+                          icon: Icons.event_note_rounded,
+                          onPressed: () => context.go('/rencana'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                hc.SectionHeader(title: 'Populer minggu ini'),
+                const SizedBox(height: 10),
+                const _PopularSection(),
+              ]),
             ),
           ),
         ],
-      ],
+      ),
     );
   }
 }
 
 class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    required this.icon,
-    required this.label,
-    required this.jenis,
-  });
+  const _CategoryTile({required this.index, required this.kategori});
 
-  final IconData icon;
-  final String label;
-  final String jenis;
+  final int index;
+  final Kategori kategori;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Material(
-      color: cs.primaryContainer,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push('/kategori/$jenis'),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 28, color: cs.onPrimaryContainer),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: cs.onPrimaryContainer,
-                  ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PlanCard extends StatelessWidget {
-  const _PlanCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cs.secondaryContainer,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cs.secondary),
-      ),
+    return hc.HeritageCard(
+      enterIndex: index,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      onTap: () => context.push('/kategori/${kategori.name}'),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Liburan ke Tanjungpinang?',
-            style: text.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: cs.onSecondaryContainer,
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [h.AppColors.softEmerald, h.AppColors.paleGold],
+              ),
+              border: Border.all(
+                color: h.alphaColor(h.AppColors.antiqueGold, 0.7),
+                width: 1.2,
+              ),
+            ),
+            child: Icon(
+              _kategoriIcon(kategori),
+              color: h.AppColors.emerald,
+              size: 21,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
-            'Susun rencana harianmu sesuai anggaran dan minat.',
-            style: text.bodySmall?.copyWith(color: cs.onSecondaryContainer),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: cs.secondary,
-                foregroundColor: cs.onSecondary,
-              ),
-              onPressed: () => context.go('/rencana'),
-              child: const Text('Susun Rencana'),
+            _kategoriLabel(kategori),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: h.AppTheme.sans(
+              size: 10.5,
+              weight: FontWeight.w700,
+              color: h.AppColors.darkGreen,
             ),
           ),
         ],
@@ -307,18 +440,15 @@ class _PlanCard extends StatelessWidget {
 class _PopularSection extends StatelessWidget {
   const _PopularSection();
 
-  static const double _listHeight = 200;
-  static const double _stateHeight = 240;
-
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<CategoryListViewModel>();
     switch (vm.status) {
       case LoadStatus.loading:
-        return const SizedBox(height: _stateHeight, child: LoadingView());
+        return const SizedBox(height: 220, child: LoadingView());
       case LoadStatus.error:
         return SizedBox(
-          height: _stateHeight,
+          height: 220,
           child: ErrorView(
             message: 'Gagal memuat destinasi populer.',
             onRetry: vm.retry,
@@ -326,23 +456,120 @@ class _PopularSection extends StatelessWidget {
         );
       case LoadStatus.empty:
         return const SizedBox(
-          height: _stateHeight,
+          height: 220,
           child: EmptyView(message: 'Belum ada destinasi populer.'),
         );
       case LoadStatus.ready:
         final list = popularItems(vm.all);
         return SizedBox(
-          height: _listHeight,
+          height: 230,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: list.length,
-            separatorBuilder: (context, i) => const SizedBox(width: 12),
-            itemBuilder: (context, i) => PopularCard(
-              item: list[i],
-              onTap: () => context.push('/item/${list[i].id}'),
-            ),
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, i) {
+              final item = list[i];
+              return ha.FadeSlideIn(
+                delay: ha.staggerDelay(i, stepMs: 80, maxSteps: 5),
+                offset: const Offset(40, 0),
+                child: _PopularHeritageCard(
+                  item: item,
+                  onTap: () => context.push('/item/${item.id}'),
+                ),
+              );
+            },
           ),
         );
     }
+  }
+}
+
+class _PopularHeritageCard extends StatelessWidget {
+  const _PopularHeritageCard({required this.item, required this.onTap});
+
+  final Item item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 190,
+      child: hc.HeritageCard(
+        padding: EdgeInsets.zero,
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                ItemPhoto(foto: item.foto, width: 190, height: 108, radius: 0),
+                Positioned(
+                  left: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: h.alphaColor(h.AppColors.deepNight, 0.78),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      _kategoriLabel(item.kategori),
+                      style: h.AppTheme.sans(
+                        size: 10,
+                        weight: FontWeight.w700,
+                        color: h.AppColors.warmIvory,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.nama,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: h.AppTheme.sans(
+                      size: 13,
+                      weight: FontWeight.w700,
+                      color: h.AppColors.darkGreen,
+                      height: 1.25,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      if (item.ratingCount > 0) ...[
+                        hc.RatingBadge(
+                          rating: item.ratingAvg,
+                          count: item.ratingCount,
+                        ),
+                      ] else
+                        Text(
+                          'Belum ada nilai',
+                          style: h.AppTheme.sans(
+                            size: 10.5,
+                            color: h.AppColors.muted,
+                          ),
+                        ),
+                      const Spacer(),
+                      OpenBadge(
+                        jamBuka: item.jamBuka,
+                        jamTutup: item.jamTutup,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
