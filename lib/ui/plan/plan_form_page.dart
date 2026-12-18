@@ -5,8 +5,11 @@ import 'package:provider/provider.dart';
 
 import '../../data/models/item.dart';
 import '../category/category_list_page.dart' show judulKategori;
-
 import '../core/load_status.dart';
+import '../heritage/core/theme.dart' as h;
+import '../heritage/shared/animations.dart' as ha;
+import '../heritage/shared/common.dart' as hc;
+import '../heritage/shared/motifs.dart' as hm;
 import 'plan_format.dart';
 import 'plan_view_model.dart';
 
@@ -65,8 +68,6 @@ class _PlanFormPageState extends State<PlanFormPage> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<PlanViewModel>();
-    final cs = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
     final pulang = DateTime(
       vm.mulai.year,
       vm.mulai.month,
@@ -80,225 +81,512 @@ class _PlanFormPageState extends State<PlanFormPage> {
             ? 'Pilih minimal satu jenis'
             : 'Susun Rencana';
 
-    Widget judul(String t) => Padding(
-          padding: const EdgeInsets.only(top: 20, bottom: 8),
-          child: Text(
-            t,
-            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-          ),
-        );
-
     return Scaffold(
+      backgroundColor: h.AppColors.warmIvory,
       appBar: AppBar(
-        title: const Text('Susun Rencana'),
+        backgroundColor: h.AppColors.warmIvory,
+        foregroundColor: h.AppColors.darkGreen,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          'Susun Rencana',
+          style: h.AppTheme.serif(
+            size: 20,
+            color: h.AppColors.darkGreen,
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: 'Rencana tersimpan',
             icon: const Icon(Icons.bookmarks_outlined),
+            color: h.AppColors.darkGreen,
             onPressed: () => context.push('/rencana/tersimpan'),
           ),
         ],
       ),
       body: Column(
         children: [
+          const hm.PucukRebungBorder(
+            height: 5,
+            flip: true,
+            innerColor: h.AppColors.warmIvory,
+          ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
               children: [
                 if (vm.pilihan.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: Card(
-                      margin: EdgeInsets.zero,
-                      color: cs.secondaryContainer,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(Icons.luggage,
-                                    color: cs.onSecondaryContainer),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    '${vm.pilihan.length} tempat pilihanmu dijadwalkan lebih dulu',
-                                    style: TextStyle(
-                                      color: cs.onSecondaryContainer,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: hc.HeritageCard(
+                      enterIndex: 0,
+                      color: h.AppColors.darkGreen,
+                      borderColor: h.AppColors.antiqueGold,
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.luggage,
+                                color: h.AppColors.lightGold,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '${vm.pilihan.length} tempat pilihanmu dijadwalkan lebih dulu',
+                                  style: h.AppTheme.sans(
+                                    size: 12.5,
+                                    weight: FontWeight.w600,
+                                    color: h.AppColors.warmIvory,
                                   ),
                                 ),
-                                TextButton(
-                                  onPressed: vm.kosongkanPilihan,
-                                  child: const Text('Kosongkan'),
+                              ),
+                              TextButton(
+                                onPressed: vm.kosongkanPilihan,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: h.AppColors.lightGold,
+                                  textStyle: h.AppTheme.sans(
+                                    size: 12.5,
+                                    weight: FontWeight.w600,
+                                  ),
+                                ),
+                                child: const Text('Kosongkan'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              for (final it in vm.pilihan.values)
+                                InputChip(
+                                  label: Text(
+                                    it.nama,
+                                    style: h.AppTheme.sans(
+                                      size: 11.5,
+                                      weight: FontWeight.w600,
+                                      color: h.AppColors.darkGreen,
+                                    ),
+                                  ),
+                                  backgroundColor: h.AppColors.warmIvory,
+                                  deleteIconColor: h.AppColors.danger,
+                                  onDeleted: () =>
+                                      vm.hapusDariRencana(it.id),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                const _SectionLabel('Tanggal berangkat'),
+                ha.FadeSlideIn(
+                  child: InkWell(
+                    onTap: () => _pilihTanggal(vm),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: h.AppColors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: h.AppColors.ivoryBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: h.AppColors.softEmerald,
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                            child: const Icon(
+                              Icons.calendar_month_rounded,
+                              color: h.AppColors.emerald,
+                            ),
+                          ),
+                          const SizedBox(width: 13),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Keberangkatan',
+                                  style: h.AppTheme.sans(
+                                    size: 11,
+                                    color: h.AppColors.muted,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  tanggalLengkap(vm.mulai),
+                                  style: h.AppTheme.sans(
+                                    size: 14,
+                                    weight: FontWeight.w800,
+                                    color: h.AppColors.darkGreen,
+                                  ),
                                 ),
                               ],
                             ),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 4,
-                              children: [
-                                for (final it in vm.pilihan.values)
-                                  InputChip(
-                                    label: Text(it.nama),
-                                    onDeleted: () =>
-                                        vm.hapusDariRencana(it.id),
-                                  ),
-                              ],
+                          ),
+                          const Icon(
+                            Icons.edit_calendar_rounded,
+                            color: h.AppColors.antiqueGold,
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const _SectionLabel('Durasi perjalanan'),
+                ha.FadeSlideIn(
+                  delay: const Duration(milliseconds: 80),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: h.AppColors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: h.AppColors.ivoryBorder),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              'Lama perjalanan',
+                              style: h.AppTheme.sans(
+                                size: 13,
+                                weight: FontWeight.w700,
+                                color: h.AppColors.darkGreen,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              '${vm.durasi} Hari',
+                              style: h.AppTheme.sans(
+                                size: 14,
+                                weight: FontWeight.w800,
+                                color: h.AppColors.emerald,
+                              ),
                             ),
                           ],
                         ),
-                      ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            IconButton.outlined(
+                              tooltip: 'Kurangi hari',
+                              onPressed: vm.durasi > 1
+                                  ? () => vm.setDurasi(vm.durasi - 1)
+                                  : null,
+                              icon: const Icon(Icons.remove),
+                              style: IconButton.styleFrom(
+                                foregroundColor: h.AppColors.darkGreen,
+                                side: const BorderSide(
+                                  color: h.AppColors.ivoryBorder,
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              child: Text(
+                                '${vm.durasi} hari',
+                                style: h.AppTheme.serif(
+                                  size: 18,
+                                  color: h.AppColors.darkGreen,
+                                ),
+                              ),
+                            ),
+                            IconButton.outlined(
+                              tooltip: 'Tambah hari',
+                              onPressed: vm.durasi < 14
+                                  ? () => vm.setDurasi(vm.durasi + 1)
+                                  : null,
+                              icon: const Icon(Icons.add),
+                              style: IconButton.styleFrom(
+                                foregroundColor: h.AppColors.darkGreen,
+                                side: const BorderSide(
+                                  color: h.AppColors.ivoryBorder,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Pulang ${tanggalLengkap(pulang)}',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: h.AppTheme.sans(
+                                  size: 11.5,
+                                  color: h.AppColors.muted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                judul('Tanggal berangkat'),
-                OutlinedButton.icon(
-                  onPressed: () => _pilihTanggal(vm),
-                  icon: const Icon(Icons.event),
-                  label: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(tanggalLengkap(vm.mulai)),
+                ),
+                const _SectionLabel('Anggaran'),
+                ha.FadeSlideIn(
+                  delay: const Duration(milliseconds: 120),
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: h.AppColors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: h.AppColors.ivoryBorder),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Batas maksimal anggaran',
+                          style: h.AppTheme.sans(
+                            size: 11,
+                            color: h.AppColors.muted,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _anggaran,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          onChanged: (v) =>
+                              vm.setAnggaran(int.tryParse(v) ?? 0),
+                          style: h.AppTheme.serif(
+                            size: 22,
+                            color: h.AppColors.emerald,
+                          ),
+                          decoration: InputDecoration(
+                            prefixText: 'Rp ',
+                            prefixStyle: h.AppTheme.serif(
+                              size: 22,
+                              color: h.AppColors.emerald,
+                            ),
+                            hintText: '0',
+                            hintStyle: h.AppTheme.serif(
+                              size: 22,
+                              color: h.AppColors.muted,
+                            ),
+                            helperText:
+                                'Kosongkan atau isi 0 untuk tanpa batas',
+                            helperStyle: h.AppTheme.sans(
+                              size: 11,
+                              color: h.AppColors.muted,
+                            ),
+                            filled: false,
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.zero,
+                            isDense: true,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                judul('Durasi'),
-                Row(
-                  children: [
-                    IconButton.outlined(
-                      tooltip: 'Kurangi hari',
-                      onPressed:
-                          vm.durasi > 1 ? () => vm.setDurasi(vm.durasi - 1) : null,
-                      icon: const Icon(Icons.remove),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        '${vm.durasi} hari',
-                        style: text.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    IconButton.outlined(
-                      tooltip: 'Tambah hari',
-                      onPressed:
-                          vm.durasi < 14 ? () => vm.setDurasi(vm.durasi + 1) : null,
-                      icon: const Icon(Icons.add),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        'Pulang ${tanggalLengkap(pulang)}',
-                        style: text.bodySmall
-                            ?.copyWith(color: cs.onSurfaceVariant),
-                      ),
-                    ),
-                  ],
-                ),
-                judul('Anggaran'),
-                TextField(
-                  controller: _anggaran,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onChanged: (v) => vm.setAnggaran(int.tryParse(v) ?? 0),
-                  decoration: const InputDecoration(
-                    prefixText: 'Rp ',
-                    hintText: '0',
-                    helperText: 'Kosongkan atau isi 0 untuk tanpa batas',
-                    border: OutlineInputBorder(),
+                const _SectionLabel('Sertakan'),
+                ha.FadeSlideIn(
+                  delay: const Duration(milliseconds: 160),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final k in _urutan)
+                        _HeritageChip(
+                          label: judulKategori(k),
+                          selected: vm.kategori.contains(k),
+                          onTap: () => vm.toggleKategori(k),
+                        ),
+                    ],
                   ),
-                ),
-                judul('Sertakan'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final k in _urutan)
-                      FilterChip(
-                        label: Text(judulKategori(k)),
-                        selected: vm.kategori.contains(k),
-                        onSelected: (_) => vm.toggleKategori(k),
-                      ),
-                  ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     'Matikan Penginapan kalau kamu sudah punya tempat menginap atau tinggal di sini.',
-                    style:
-                        text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    style: h.AppTheme.sans(
+                      size: 11.5,
+                      color: h.AppColors.muted,
+                      height: 1.4,
+                    ),
                   ),
                 ),
                 if (vm.kategori.contains(Kategori.wisata) &&
                     vm.tagWisata.isNotEmpty) ...[
-                  judul('Minat wisata'),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final t in vm.tagWisata)
-                        FilterChip(
-                          label: Text(_cap(t)),
-                          selected: vm.minat.contains(t),
-                          onSelected: (_) => vm.toggleMinat(t),
-                        ),
-                    ],
+                  const _SectionLabel('Minat wisata'),
+                  ha.FadeSlideIn(
+                    delay: const Duration(milliseconds: 200),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final t in vm.tagWisata)
+                          _HeritageChip(
+                            label: _cap(t),
+                            selected: vm.minat.contains(t),
+                            onTap: () => vm.toggleMinat(t),
+                          ),
+                      ],
+                    ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       'Kosongkan untuk semua wisata.',
-                      style: text.bodySmall
-                          ?.copyWith(color: cs.onSurfaceVariant),
+                      style: h.AppTheme.sans(
+                        size: 11.5,
+                        color: h.AppColors.muted,
+                      ),
                     ),
                   ),
                 ],
                 if (vm.status == LoadStatus.error)
                   Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: Row(
-                      children: [
-                        Icon(Icons.error_outline, color: cs.error),
-                        const SizedBox(width: 8),
-                        const Expanded(
-                          child: Text('Gagal memuat data tempat.'),
-                        ),
-                        TextButton(
-                          onPressed: vm.muatData,
-                          child: const Text('Coba lagi'),
-                        ),
-                      ],
+                    padding: const EdgeInsets.only(top: 18),
+                    child: hc.HeritageCard(
+                      padding: const EdgeInsets.all(12),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            color: h.AppColors.danger,
+                          ),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text('Gagal memuat data tempat.'),
+                          ),
+                          TextButton(
+                            onPressed: vm.muatData,
+                            child: const Text('Coba lagi'),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 if (vm.status == LoadStatus.empty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 16),
-                    child: Text('Belum ada data tempat untuk disusun.'),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 18),
+                    child: Text(
+                      'Belum ada data tempat untuk disusun.',
+                      style: h.AppTheme.sans(
+                        size: 12.5,
+                        color: h.AppColors.muted,
+                      ),
+                    ),
                   ),
               ],
             ),
           ),
           Material(
             elevation: 3,
-            color: cs.surface,
+            color: h.AppColors.white,
             child: SafeArea(
+              top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
                 child: SizedBox(
                   width: double.infinity,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: cs.secondary,
-                      foregroundColor: cs.onSecondary,
-                    ),
+                  child: hc.GoldButton(
+                    label: label,
+                    icon: Icons.auto_awesome_rounded,
                     onPressed: siap ? () => _susun(vm) : null,
-                    child: Text(label),
                   ),
                 ),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 22, bottom: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 18,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [h.AppColors.lightGold, h.AppColors.antiqueGold],
+              ),
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            text,
+            style: h.AppTheme.serif(
+              size: 16,
+              color: h.AppColors.darkGreen,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeritageChip extends StatelessWidget {
+  const _HeritageChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected ? h.AppColors.emerald : h.AppColors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected
+                ? h.AppColors.antiqueGold
+                : h.AppColors.ivoryBorder,
+            width: selected ? 1.4 : 1,
+          ),
+        ),
+        child: Text(
+          label,
+          style: h.AppTheme.sans(
+            size: 12,
+            weight: FontWeight.w600,
+            color: selected
+                ? h.AppColors.warmIvory
+                : h.AppColors.darkGreen,
+          ),
+        ),
       ),
     );
   }
