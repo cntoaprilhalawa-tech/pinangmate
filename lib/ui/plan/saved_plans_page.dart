@@ -10,6 +10,10 @@ import '../auth/auth_view_model.dart';
 import '../category/category_list_page.dart' show judulKategori;
 import '../core/load_status.dart';
 import '../core/state_views.dart';
+import '../heritage/core/theme.dart' as h;
+import '../heritage/shared/animations.dart' as ha;
+import '../heritage/shared/common.dart' as hc;
+
 import 'plan_format.dart';
 import 'plan_result_page.dart' show PlanBody;
 import 'saved_plans_view_model.dart';
@@ -49,14 +53,44 @@ class SavedPlansPage extends StatelessWidget {
     final uid = context.read<AuthViewModel>().user?.uid;
     if (uid == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Rencana tersimpan')),
-        body: const EmptyView(message: 'Masuk dulu untuk melihat rencanamu.'),
+        backgroundColor: h.AppColors.warmIvory,
+        appBar: AppBar(
+          backgroundColor: h.AppColors.warmIvory,
+          foregroundColor: h.AppColors.darkGreen,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            'Rencana tersimpan',
+            style: h.AppTheme.serif(
+              size: 20,
+              color: h.AppColors.darkGreen,
+            ),
+          ),
+        ),
+        body: const hc.EmptyStateView(
+          icon: Icons.bookmarks_outlined,
+          title: 'Belum masuk',
+          subtitle: 'Masuk dulu untuk melihat rencanamu.',
+        ),
       );
     }
     return ChangeNotifierProvider(
       create: (c) => SavedPlansViewModel(c.read<PlanRepository>(), uid),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Rencana tersimpan')),
+        backgroundColor: h.AppColors.warmIvory,
+        appBar: AppBar(
+          backgroundColor: h.AppColors.warmIvory,
+          foregroundColor: h.AppColors.darkGreen,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            'Rencana tersimpan',
+            style: h.AppTheme.serif(
+              size: 20,
+              color: h.AppColors.darkGreen,
+            ),
+          ),
+        ),
         body: const _ListBody(),
       ),
     );
@@ -75,43 +109,106 @@ class _ListBody extends StatelessWidget {
           message: 'Gagal memuat rencana. Periksa koneksi lalu coba lagi.',
           onRetry: vm.retry,
         ),
-      LoadStatus.empty => EmptyView(
+      LoadStatus.empty => hc.EmptyStateView(
           icon: Icons.bookmarks_outlined,
-          message: 'Belum ada rencana tersimpan.',
+          title: 'Belum ada rencana tersimpan',
+          subtitle: 'Susun rencana pertamamu lewat form.',
           actionLabel: 'Susun Rencana',
           onAction: () => context.go('/rencana'),
         ),
-      LoadStatus.ready => ListView.builder(
-          padding: const EdgeInsets.only(top: 8, bottom: 24),
+      LoadStatus.ready => ListView.separated(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
           itemCount: vm.items.length,
+          separatorBuilder: (context, i) => const SizedBox(height: 12),
           itemBuilder: (context, i) {
             final s = vm.items[i];
-            final jenis = s.plan.input.kategori.map(judulKategori).join(', ');
-            return Card(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: ListTile(
-                leading: const Icon(Icons.luggage_outlined),
-                title: Text(_judul(s)),
-                subtitle: Text(
-                  '${s.plan.hari.length} hari · ${rupiah(s.plan.total)}\n$jenis',
-                ),
-                isThreeLine: true,
-                onTap: () => context.push('/rencana/tersimpan/${s.id}'),
-                trailing: IconButton(
-                  tooltip: 'Hapus',
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    if (!await _konfirmasiHapus(context)) return;
-                    final ok = await vm.hapus(s.id);
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          ok ? 'Rencana dihapus.' : 'Gagal menghapus rencana.',
+            final jenis =
+                s.plan.input.kategori.map(judulKategori).join(', ');
+            return ha.FadeSlideIn(
+              delay: ha.staggerDelay(i, stepMs: 60, maxSteps: 6),
+              child: hc.HeritageCard(
+                padding: const EdgeInsets.all(14),
+                onTap: () =>
+                    context.push('/rencana/tersimpan/${s.id}'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: h.AppColors.softEmerald,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.luggage_outlined,
+                            color: h.AppColors.emerald,
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _judul(s),
+                                style: h.AppTheme.serif(
+                                  size: 17,
+                                  color: h.AppColors.darkGreen,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${s.plan.hari.length} hari · ${rupiah(s.plan.total)}',
+                                style: h.AppTheme.sans(
+                                  size: 12,
+                                  weight: FontWeight.w700,
+                                  color: h.AppColors.emerald,
+                                ),
+                              ),
+                              if (jenis.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  jenis,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: h.AppTheme.sans(
+                                    size: 11.5,
+                                    color: h.AppColors.muted,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Hapus',
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: h.AppColors.danger,
+                          ),
+                          onPressed: () async {
+                            final messenger =
+                                ScaffoldMessenger.of(context);
+                            if (!await _konfirmasiHapus(context)) return;
+                            final ok = await vm.hapus(s.id);
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  ok
+                                      ? 'Rencana dihapus.'
+                                      : 'Gagal menghapus rencana.',
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             );
@@ -184,18 +281,34 @@ class _SavedPlanPageState extends State<SavedPlanPage> {
             onRetry: () => setState(_muat),
           );
         } else if (saved == null) {
-          body = const EmptyView(message: 'Rencana tidak ditemukan.');
+          body = const hc.EmptyStateView(
+            icon: Icons.luggage_outlined,
+            title: 'Rencana tidak ditemukan',
+            subtitle: 'Rencana mungkin sudah dihapus.',
+          );
         } else {
           body = PlanBody(plan: saved.plan);
         }
         return Scaffold(
+          backgroundColor: h.AppColors.warmIvory,
           appBar: AppBar(
-            title: const Text('Rencana tersimpan'),
+            backgroundColor: h.AppColors.warmIvory,
+            foregroundColor: h.AppColors.darkGreen,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            title: Text(
+              'Rencana tersimpan',
+              style: h.AppTheme.serif(
+                size: 20,
+                color: h.AppColors.darkGreen,
+              ),
+            ),
             actions: [
               if (saved != null)
                 IconButton(
                   tooltip: 'Hapus',
                   icon: const Icon(Icons.delete_outline),
+                  color: h.AppColors.danger,
                   onPressed: _hapus,
                 ),
             ],
