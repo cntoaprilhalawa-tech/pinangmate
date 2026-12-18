@@ -28,7 +28,7 @@ GoRouter createRouter(AuthViewModel auth) {
     redirect: (context, state) {
       final loc = state.matchedLocation;
       if (!auth.ready) return loc == '/splash' ? null : '/splash';
-      if (loc == '/splash') return '/';
+      if (loc == '/splash') return null;
       if (auth.loggedIn && loc == '/login') return '/';
       if (loc.startsWith('/admin') && !auth.isAdmin) return '/';
       return null;

@@ -32,7 +32,7 @@ class _HomeExtraSectionsState extends State<HomeExtraSections> {
       future: _future,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return const SizedBox(height: 120);
+          return const _SkeletonSections();
         }
         final items = snap.data ?? const <Item>[];
         if (items.isEmpty) return const SizedBox.shrink();
@@ -184,8 +184,7 @@ class _MiniTile extends StatelessWidget {
                             const SizedBox(width: 3),
                             Flexible(
                               child: Text(
-                                formatRating(
-                                    item.ratingAvg, item.ratingCount),
+                                formatRating(item.ratingAvg, item.ratingCount),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: h.AppTheme.sans(
@@ -236,6 +235,128 @@ class _MiniTile extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkeletonSections extends StatelessWidget {
+  const _SkeletonSections();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      children: [
+        _SkeletonSection(title: 'Kalender Budaya Kepri'),
+        _SkeletonSection(title: 'Citarasa Melayu & Seafood'),
+      ],
+    );
+  }
+}
+
+class _SkeletonSection extends StatelessWidget {
+  const _SkeletonSection({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Text(
+              title,
+              style: h.AppTheme.serif(
+                size: 19,
+                color: h.AppColors.darkGreen.withValues(alpha: 0.35),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 18),
+            child: _SkeletonCard(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: h.AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: h.AppColors.ivoryBorder),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 78,
+            height: 78,
+            decoration: BoxDecoration(
+              color: h.AppColors.softEmerald,
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 160,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: h.AppColors.ivoryBorder,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: 100,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: h.AppColors.ivoryBorder,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: h.AppColors.ivoryBorder,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 40,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: h.AppColors.ivoryBorder,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
                   ],
                 ),
               ],

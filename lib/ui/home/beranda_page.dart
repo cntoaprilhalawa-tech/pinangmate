@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'home_sections.dart';
+
 import '../../data/models/item.dart';
 import '../../data/models/popular.dart';
 import '../../data/repositories/item_repository.dart';
@@ -16,6 +16,7 @@ import '../heritage/core/theme.dart' as h;
 import '../heritage/shared/animations.dart' as ha;
 import '../heritage/shared/common.dart' as hc;
 import '../heritage/shared/motifs.dart' as hm;
+import 'home_sections.dart';
 
 String _kategoriLabel(Kategori k) => switch (k) {
       Kategori.wisata => 'Wisata',
@@ -325,17 +326,18 @@ class _BerandaViewState extends State<_BerandaView> {
                   enterIndex: 4,
                   color: h.AppColors.darkGreen,
                   borderColor: h.AppColors.antiqueGold,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   child: Row(
                     children: [
                       const ha.Pulse(
                         maxScale: 1.2,
-                          child: Icon(
-                            Icons.auto_awesome_rounded,
-                            color: h.AppColors.lightGold,
-                            size: 24,
-                          ),
+                        child: Icon(
+                          Icons.auto_awesome_rounded,
+                          color: h.AppColors.lightGold,
+                          size: 24,
                         ),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -344,31 +346,31 @@ class _BerandaViewState extends State<_BerandaView> {
                             Text(
                               'Susun Itinerary Otomatis',
                               style: h.AppTheme.serif(
-                              size: 15.5,
-                              color: h.AppColors.warmIvory,
-              ),
-            ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Sesuaikan durasi, minat, dan anggaran Anda.',
-                        style: h.AppTheme.sans(
-                          size: 11.5,
-                          color: h.AppColors.paleGold,
-                          height: 1.35,
-              ),
-            ),
-          ],
-        ),
-      ),
-              const SizedBox(width: 8),
-              hc.GoldButton(
-                label: 'Mulai',
-                fullWidth: false,
-                onPressed: () => context.go('/rencana'),
-      ),
-    ],
-  ),
-),
+                                size: 15.5,
+                                color: h.AppColors.warmIvory,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Sesuaikan durasi, minat, dan anggaran Anda.',
+                              style: h.AppTheme.sans(
+                                size: 11.5,
+                                color: h.AppColors.paleGold,
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      hc.GoldButton(
+                        label: 'Mulai',
+                        fullWidth: false,
+                        onPressed: () => context.go('/rencana'),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 22),
                 hc.SectionHeader(title: 'Populer minggu ini'),
                 const SizedBox(height: 10),
@@ -443,7 +445,7 @@ class _PopularSection extends StatelessWidget {
     final vm = context.watch<CategoryListViewModel>();
     switch (vm.status) {
       case LoadStatus.loading:
-        return const SizedBox(height: 220, child: LoadingView());
+        return const _PopularSkeleton();
       case LoadStatus.error:
         return SizedBox(
           height: 220,
@@ -566,6 +568,69 @@ class _PopularHeritageCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PopularSkeleton extends StatelessWidget {
+  const _PopularSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 230,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: 2,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (_, _) => Container(
+          width: 190,
+          decoration: BoxDecoration(
+            color: h.AppColors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: h.AppColors.ivoryBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 108,
+                decoration: const BoxDecoration(
+                  color: h.AppColors.softEmerald,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(16),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 140,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: h.AppColors.ivoryBorder,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      width: 80,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: h.AppColors.ivoryBorder,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
