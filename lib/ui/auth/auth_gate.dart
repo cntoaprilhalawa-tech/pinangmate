@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../heritage/core/theme.dart' as h;
+import '../heritage/shared/common.dart' as hc;
+import '../heritage/shared/motifs.dart' as hm;
 import 'auth_view_model.dart';
 
-/// Menampilkan [child] hanya kalau sudah login.
-/// Tamu melihat ajakan masuk.
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key, required this.child});
 
@@ -16,76 +17,61 @@ class AuthGate extends StatelessWidget {
     final loggedIn = context.watch<AuthViewModel>().loggedIn;
     if (loggedIn) return child;
 
-    final cs = Theme.of(context).colorScheme;
-    return SafeArea(
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.luggage_outlined, size: 48, color: cs.onSurfaceVariant),
-              const SizedBox(height: 12),
-              Text(
-                'Simpan perjalananmu',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Masuk supaya rencana dan favoritmu tersimpan di akun.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: cs.onSurfaceVariant),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => context.push('/login'),
-                child: const Text('Masuk / Daftar'),
-              ),
-            ],
-          ),
+    return Container(
+      color: h.AppColors.warmIvory,
+      child: SafeArea(
+        child: hc.EmptyStateView(
+          icon: Icons.luggage_outlined,
+          title: 'Simpan perjalananmu',
+          subtitle: 'Masuk supaya rencana dan favoritmu tersimpan di akun.',
+          actionLabel: 'Masuk / Daftar',
+          onAction: () => context.push('/login'),
         ),
       ),
     );
   }
 }
 
-/// Bottom sheet ajakan masuk untuk tamu (wireframe halaman 8).
 Future<void> showAjakanMasuk(BuildContext context, {VoidCallback? onLater}) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
+    backgroundColor: h.AppColors.warmIvory,
     builder: (ctx) => Padding(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.luggage_outlined, size: 40),
-          const SizedBox(height: 8),
+          const hm.PinangMateCrest(size: 64, animated: true),
+          const SizedBox(height: 12),
           Text(
             'Simpan perjalananmu',
-            style: Theme.of(ctx)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: h.AppTheme.serif(
+              size: 18,
+              color: h.AppColors.darkGreen,
+            ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             'Masuk supaya rencana dan favoritmu tersimpan di akun.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
+            style: h.AppTheme.sans(
+              size: 12.5,
+              color: h.AppColors.muted,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            child: FilledButton(
+            child: hc.EmeraldButton(
+              label: 'Masuk / Daftar',
+              icon: Icons.login_rounded,
               onPressed: () {
                 Navigator.pop(ctx);
                 context.push('/login');
               },
-              child: const Text('Masuk / Daftar'),
             ),
           ),
           TextButton(
@@ -93,7 +79,17 @@ Future<void> showAjakanMasuk(BuildContext context, {VoidCallback? onLater}) {
               Navigator.pop(ctx);
               onLater?.call();
             },
-            child: const Text('Nanti saja'),
+            style: TextButton.styleFrom(
+              foregroundColor: h.AppColors.emerald,
+            ),
+            child: Text(
+              'Nanti saja',
+              style: h.AppTheme.sans(
+                size: 13,
+                weight: FontWeight.w600,
+                color: h.AppColors.emerald,
+              ),
+            ),
           ),
         ],
       ),
