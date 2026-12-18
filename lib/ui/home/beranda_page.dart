@@ -325,53 +325,50 @@ class _BerandaViewState extends State<_BerandaView> {
                   enterIndex: 4,
                   color: h.AppColors.darkGreen,
                   borderColor: h.AppColors.antiqueGold,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Row(
                     children: [
-                      Row(
-                        children: [
-                          const ha.Pulse(
-                            maxScale: 1.2,
-                            child: Icon(
-                              Icons.auto_awesome_rounded,
-                              color: h.AppColors.lightGold,
-                              size: 22,
-                            ),
+                      const ha.Pulse(
+                        maxScale: 1.2,
+                          child: Icon(
+                            Icons.auto_awesome_rounded,
+                            color: h.AppColors.lightGold,
+                            size: 24,
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
+                        ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
                               'Susun Itinerary Otomatis',
                               style: h.AppTheme.serif(
-                                size: 16,
-                                color: h.AppColors.warmIvory,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Liburan ke Tanjungpinang? Sesuaikan durasi, minat, dan anggaran Anda.',
+                              size: 15.5,
+                              color: h.AppColors.warmIvory,
+              ),
+            ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Sesuaikan durasi, minat, dan anggaran Anda.',
                         style: h.AppTheme.sans(
                           size: 11.5,
                           color: h.AppColors.paleGold,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: hc.GoldButton(
-                          label: 'Susun Rencana',
-                          icon: Icons.event_note_rounded,
-                          onPressed: () => context.go('/rencana'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                          height: 1.35,
+              ),
+            ),
+          ],
+        ),
+      ),
+              const SizedBox(width: 8),
+              hc.GoldButton(
+                label: 'Mulai',
+                fullWidth: false,
+                onPressed: () => context.go('/rencana'),
+      ),
+    ],
+  ),
+),
                 const SizedBox(height: 22),
                 hc.SectionHeader(title: 'Populer minggu ini'),
                 const SizedBox(height: 10),
