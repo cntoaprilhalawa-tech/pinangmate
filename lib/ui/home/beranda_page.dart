@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-
+import 'home_sections.dart';
 import '../../data/models/item.dart';
 import '../../data/models/popular.dart';
 import '../../data/repositories/item_repository.dart';
@@ -373,6 +373,7 @@ class _BerandaViewState extends State<_BerandaView> {
                 hc.SectionHeader(title: 'Populer minggu ini'),
                 const SizedBox(height: 10),
                 const _PopularSection(),
+                const HomeExtraSections(),
               ]),
             ),
           ),
