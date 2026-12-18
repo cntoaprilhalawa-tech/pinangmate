@@ -18,6 +18,7 @@ import '../ui/plan/plan_form_page.dart';
 import '../ui/plan/plan_result_page.dart';
 import '../ui/plan/saved_plans_page.dart';
 import '../ui/search/search_page.dart';
+import '../ui/auth/splash_page.dart';
 
 class PlaceholderPage extends StatelessWidget {
   final String title;
@@ -45,9 +46,8 @@ GoRouter createRouter(AuthViewModel auth) {
     routes: [
       GoRoute(
         path: '/splash',
-        builder: (c, s) =>
-            const Scaffold(body: Center(child: CircularProgressIndicator())),
-      ),
+        builder: (c, s) => const SplashPage(),
+),
       GoRoute(path: '/login', builder: (c, s) => const LoginPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),

@@ -682,7 +682,7 @@ class _ItemFormState extends State<_ItemForm> {
                         color: h.AppColors.muted,
                       ),
                     ),
-                    activeColor: h.AppColors.emerald,
+                    activeThumbColor: h.AppColors.emerald,
                     value: _aktif,
                     onChanged: (v) => setState(() => _aktif = v),
                   ),
